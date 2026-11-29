@@ -8251,26 +8251,11 @@ function renderSettings() {
               '</div>' +
             '</div>' +
           '</section>' +
-          '<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,.85fr)]">' +
+          '<div class="mt-5 grid gap-5">' +
             '<section class="pf-rise pf-d2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0c10] shadow-xl">' +
               '<div class="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5 sm:px-5"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Community trace</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Catatan Publik</h2></div><span class="font-mono text-[10px] text-zinc-500">' + comments.length + ' terbaru</span></div>' +
               '<div class="space-y-3 p-4 sm:p-5">' + commentsHtml + '</div>' +
             '</section>' +
-            '<aside class="flex flex-col gap-5">' +
-              '<section class="pf-rise pf-d3 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0c10] shadow-xl">' +
-                '<div class="flex items-center justify-between border-b border-white/[0.07] px-4 py-3.5"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Reader file</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Ringkasan</h2></div>' + pfIco('award', 'h-4 w-4 text-[var(--yz-accent)]') + '</div>' +
-                '<div class="space-y-2 p-4">' +
-                  '<div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"><span class="inline-flex items-center gap-2 text-[11px] text-zinc-400">' + pfIco('award', 'h-3.5 w-3.5 text-zinc-500') + 'Peringkat</span><b class="text-[11px] text-white">' + escapeHtml(tierRank) + '</b></div>' +
-                  '<div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"><span class="inline-flex items-center gap-2 text-[11px] text-zinc-400">' + pfIco('flame', 'h-3.5 w-3.5 text-zinc-500') + 'Streak</span><b class="font-mono text-[11px] text-white">' + streakDays + ' hari</b></div>' +
-                  '<div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"><span class="inline-flex items-center gap-2 text-[11px] text-zinc-400">' + pfIco('chat', 'h-3.5 w-3.5 text-zinc-500') + 'Catatan publik</span><b class="font-mono text-[11px] text-white">' + comments.length + '</b></div>' +
-                '</div>' +
-              '</section>' +
-              '<section class="pf-rise pf-d4 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0c10] shadow-xl">' +
-                '<div class="border-b border-white/[0.07] px-4 py-3.5"><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Profile link</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Bagikan Profil</h2></div>' +
-                '<div class="p-4"><div class="mb-3 truncate rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] text-zinc-300">profile/' + escapeHtml(profile.slug) + '</div>' + copyButton + '</div>' +
-              '</section>' +
-              '<div class="pf-rise pf-d4">' + renderXpGuide(true) + '</div>' +
-            '</aside>' +
           '</div>' +
         '</main>' +
       '</div>';
