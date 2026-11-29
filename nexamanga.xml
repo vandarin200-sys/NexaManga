@@ -4532,6 +4532,7 @@ function yzSettingRead(key, fallback) {
       yzMoreOpen: false,
       headerSearchOpen: false,
       headerThemeOpen: false,
+      headerProfileOpen: false,
        profileTab: 'overview',
        profileReaction: '',
        leaderboardTab: 'users',
@@ -5531,6 +5532,16 @@ function yzSettingRead(key, fallback) {
       '</div>';
     }
 
+    function renderHeaderProfileMenu() {
+      var itemClass = 'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[var(--kv-text)] transition hover:bg-[var(--kv-surface-2)]';
+      return '<div class="absolute right-0 top-[calc(100%+8px)] z-[90] w-44 rounded-2xl border border-[var(--kv-border)] bg-[var(--kv-surface)] p-1.5 shadow-2xl" id="header-profile-menu" data-header-profile-menu role="menu" aria-label="Menu profil">' +
+        '<a href="' + publicHref('/akun') + '" role="menuitem" class="' + itemClass + '">' + yzIco('users', 'h-4 w-4 text-[var(--kv-text-muted)]') + '<span>Akun</span></a>' +
+        '<a href="' + publicHref('/leaderboard') + '" role="menuitem" class="' + itemClass + '">' + yzIco('trophy', 'h-4 w-4 text-[var(--kv-text-muted)]') + '<span>Leaderboard</span></a>' +
+        '<div class="my-1 h-px bg-[var(--kv-border)]"></div>' +
+        '<button type="button" role="menuitem" data-action="logout-user" class="' + itemClass + ' text-red-300 hover:bg-red-500/10 hover:text-red-200">' + pIcon('out', 'h-4 w-4') + '<span>Keluar</span></button>' +
+      '</div>';
+    }
+
     function resolvedTheme() {
       if (state.theme === 'system') return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       return state.theme === 'dark' || state.theme === 'anilist' || state.theme === 'catppuccin' || state.theme === 'emerald' ? 'dark' : 'light';
@@ -6133,6 +6144,7 @@ function trackPageview() {
         var expanded = !!state.yzSidebarExpanded;
         var searchOpen = !!state.headerSearchOpen;
         var themeMenuOpen = !!state.headerThemeOpen;
+        var profileMenuOpen = !!state.headerProfileOpen;
         var labelVis = expanded ? 'opacity-100' : 'opacity-0 pointer-events-none';
         function sideIcon(name, cls) {
           var p = {
@@ -6183,7 +6195,9 @@ function trackPageview() {
         var unread = state.user && typeof getUnreadNotificationCount === 'function' ? getUnreadNotificationCount() : 0;
         var bell = state.user ? '<a href="' + publicHref('/notifikasi') + '" aria-label="Notifikasi" class="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-zinc-300 transition hover:bg-white/15 hover:text-white">' + yzIco('bell', 'h-4 w-4') + (unread ? '<span class="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-[var(--color-accent)] px-1 text-center text-[9px] font-bold leading-4 text-black">' + (unread > 9 ? '9+' : unread) + '</span>' : '') + '</a>' : '';
         var account = state.user
-          ? '<a href="' + publicHref('/akun') + '" aria-label="Akun" data-header-avatar="true" class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white text-xs font-black text-black">' + (currentDisplayAvatar() ? '<img src="' + escapeHtml(currentDisplayAvatar()) + '" alt="" class="h-full w-full object-cover"/>' : '<span>' + escapeHtml(String(currentDisplayName()).charAt(0).toUpperCase()) + '</span>') + '</a>'
+          ? '<div class="yz-theme-menu-wrap pointer-events-auto shrink-0">' +
+            '<button type="button" data-action="toggle-header-profile" aria-label="Menu profil" data-header-avatar="true" aria-haspopup="menu" aria-expanded="' + (profileMenuOpen ? 'true' : 'false') + '" aria-controls="header-profile-menu" class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-white/15 bg-white text-xs font-black text-black">' + (currentDisplayAvatar() ? '<img src="' + escapeHtml(currentDisplayAvatar()) + '" alt="" class="h-full w-full object-cover"/>' : '<span>' + escapeHtml(String(currentDisplayName()).charAt(0).toUpperCase()) + '</span>') + '</button>' +
+            (profileMenuOpen ? renderHeaderProfileMenu() : '') + '</div>'
           : '<a href="' + publicHref('/akun') + '" class="inline-flex h-8 items-center rounded-full bg-white px-4 text-xs font-bold text-black hover:bg-zinc-200">Masuk</a>';
         var searchButton = '<button type="button" data-action="toggle-header-search" aria-label="Search" aria-expanded="' + (searchOpen ? 'true' : 'false') + '" class="ml-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-zinc-300 transition hover:bg-white/15 hover:text-white pointer-events-auto">' + yzIco('search', 'h-4 w-4') + '</button>';
         var desktopHeader = '<header class="hidden md:grid fixed top-0 right-0 z-40 h-16 pointer-events-none grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-6 transition-[left] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-visible bg-transparent border-b border-transparent backdrop-blur-none will-change-[left]" style="left: ' + (expanded ? '220px' : '60px') + ';">' +
@@ -11958,7 +11972,11 @@ function setBannerDotsActive(index) {
       var closeMore = !!state.yzMoreOpen && !insideMore;
       if (closeMore) state.yzMoreOpen = false;
       var insideThemeMenu = e.target && e.target.closest ? (e.target.closest('[data-header-theme-menu]') || e.target.closest('[data-action="toggle-header-theme"]')) : null;
-      if (!insideThemeMenu && state.headerThemeOpen) state.headerThemeOpen = false;
+      var closeThemeMenu = !!state.headerThemeOpen && !insideThemeMenu;
+      if (closeThemeMenu) state.headerThemeOpen = false;
+      var insideProfileMenu = e.target && e.target.closest ? (e.target.closest('[data-header-profile-menu]') || e.target.closest('[data-action="toggle-header-profile"]')) : null;
+      var closeProfileMenu = !!state.headerProfileOpen && !insideProfileMenu;
+      if (closeProfileMenu) state.headerProfileOpen = false;
       var trigger = e.target.closest && e.target.closest('.kv-dropdown-btn');
       if (trigger) {
         var container = trigger.closest('.kv-dropdown');
@@ -11969,7 +11987,7 @@ function setBannerDotsActive(index) {
       }
       if (e.target && e.target.getAttribute && e.target.getAttribute('data-xp-help-backdrop') === '1') { setLeaderboardHelp(false); return; }
       var el = e.target.closest('[data-action]');
-      if (!el) { if (closeMore) render(); return; }
+      if (!el) { if (closeMore || closeThemeMenu || closeProfileMenu) render(); return; }
       var act = el.getAttribute('data-action');
       if (act === 'leaderboard-tab') {
         state.leaderboardTab = el.getAttribute('data-tab') === 'comics' ? 'comics' : 'users';
@@ -12060,8 +12078,9 @@ function setBannerDotsActive(index) {
            setTimeout(function () { var dialog = document.querySelector('[data-avatar-dialog]'); if (dialog) dialog.focus(); }, 0);
            return;
          }
-      if (act === 'toggle-header-search') { state.headerThemeOpen = false; state.headerSearchOpen = !state.headerSearchOpen; render(); if (state.headerSearchOpen) { var si = document.getElementById('nav-search-mobile'); if (si) si.focus(); } return; }
-      if (act === 'toggle-header-theme') { state.headerSearchOpen = false; state.yzMoreOpen = false; state.headerThemeOpen = !state.headerThemeOpen; render(); if (state.headerThemeOpen) { var currentThemeOption = document.querySelector('[data-header-theme-menu] [data-current="true"]'); if (currentThemeOption) currentThemeOption.focus(); } return; }
+      if (act === 'toggle-header-search') { state.headerThemeOpen = false; state.headerProfileOpen = false; state.headerSearchOpen = !state.headerSearchOpen; render(); if (state.headerSearchOpen) { var si = document.getElementById('nav-search-mobile'); if (si) si.focus(); } return; }
+      if (act === 'toggle-header-theme') { state.headerSearchOpen = false; state.yzMoreOpen = false; state.headerProfileOpen = false; state.headerThemeOpen = !state.headerThemeOpen; render(); if (state.headerThemeOpen) { var currentThemeOption = document.querySelector('[data-header-theme-menu] [data-current="true"]'); if (currentThemeOption) currentThemeOption.focus(); } return; }
+      if (act === 'toggle-header-profile') { state.headerSearchOpen = false; state.yzMoreOpen = false; state.headerThemeOpen = false; state.headerProfileOpen = !state.headerProfileOpen; render(); if (state.headerProfileOpen) { var currentProfileOption = document.querySelector('[data-header-profile-menu] [role="menuitem"]'); if (currentProfileOption) currentProfileOption.focus(); } return; }
        if (act === 'close-header-search') { state.headerSearchOpen = false; state.search = ''; render(); return; }
        if (act === 'open-header-result') { var slug = el.getAttribute('data-slug'); if (slug) { state.headerSearchOpen = false; state.search = ''; navigate(publicHref('/manga/' + slug)); } return; }
        if (act === 'profile-tab') { state.profileTab = el.getAttribute('data-tab') || 'overview'; render(); return; }
@@ -12325,6 +12344,7 @@ function setBannerDotsActive(index) {
         setTimeout(function () { var dialog = document.querySelector('[data-avatar-dialog]'); if (dialog) dialog.focus(); }, 0);
       }
       else if (act === 'logout-user' || act === 'logout-admin') {
+        state.headerProfileOpen = false;
         clearSession();
         clearProfileOverrides();
         state.data = { manga: [], chapters: [], comments: [] };
@@ -12489,6 +12509,13 @@ function setBannerDotsActive(index) {
       if (e.key === 'Escape' && state.headerThemeOpen) {
         state.headerThemeOpen = false;
         render();
+        return;
+      }
+      if (e.key === 'Escape' && state.headerProfileOpen) {
+        state.headerProfileOpen = false;
+        render();
+        var profileBtnEsc = document.querySelector('[data-action="toggle-header-profile"]');
+        if (profileBtnEsc) profileBtnEsc.focus();
         return;
       }
       if (e.key === 'Escape' && state.openCatalogDropdown) {
