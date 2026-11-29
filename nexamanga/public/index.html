@@ -4352,66 +4352,20 @@ border-radius:0; min-height:0; -webkit-tap-highlight-color:transparent; }
       .lb-loading__stage { animation-name: lb-loading-breathe !important; animation-duration: calc(var(--dur-slow) * 2) !important; animation-timing-function: var(--ease-in-out) !important; animation-iteration-count: infinite !important; }
     }
     @keyframes lb-loading-breathe { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
-    .pf-root { position: relative; isolation: isolate; background: var(--yz-bg, #060709); }
-    .pf-root::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 48px 48px; opacity: .45; }
-    .pf-ambient { position: fixed; top: -180px; left: 50%; width: 760px; height: 380px; transform: translateX(-50%); border-radius: 999px; background: color-mix(in srgb, var(--yz-accent) 18%, transparent); filter: blur(120px); opacity: .55; pointer-events: none; z-index: -1; }
-    .pf-hero, .pf-notes, .pf-ledger, .pf-progress, .pf-note { animation: pf-rise var(--dur-slow) var(--ease-out) both; }
+    .pf-root { position: relative; isolation: isolate; min-height: 100vh; background: #060709; color: #d4d4d8; overflow-x: clip; }
+    .pf-root::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px); background-size: 52px 52px; mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 72%); }
+    .pf-ambient { position: fixed; top: -200px; left: 50%; width: 820px; height: 420px; transform: translateX(-50%); border-radius: 999px; background: color-mix(in srgb, var(--yz-accent) 16%, transparent); filter: blur(130px); opacity: .6; pointer-events: none; z-index: 0; }
+    .pf-rise { animation: pf-rise var(--dur-slow) var(--ease-out) both; }
     .pf-d1 { animation-delay: 0ms; }
     .pf-d2 { animation-delay: var(--dur-fast); }
     .pf-d3 { animation-delay: calc(var(--dur-fast) * 2); }
     .pf-d4 { animation-delay: calc(var(--dur-fast) * 3); }
-    .pf-hero { overflow: hidden; border: 1px solid var(--yz-border, rgba(255,255,255,.09)); background: var(--yz-surface-1, #0a0c10); border-radius: 28px; box-shadow: 0 30px 80px -50px rgba(0,0,0,.95); }
-    .pf-hero__banner { position: relative; height: 160px; background-size: cover; background-position: center; }
-    .pf-hero__banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,7,11,.25) 0%, rgba(5,7,11,.05) 38%, var(--yz-surface-1, #0a0c10) 100%); }
-    .pf-hero__sigil { position: absolute; right: 24px; top: 8px; z-index: 1; font-family: 'Cinzel', serif; font-size: clamp(78px, 13vw, 150px); font-weight: 700; line-height: 1; letter-spacing: -.08em; color: rgba(255,255,255,.09); transform: rotate(-8deg); }
-    .pf-hero__stamp { position: absolute; left: 20px; top: 18px; z-index: 1; font-family: var(--kv-font-mono); font-size: 9px; letter-spacing: .22em; color: rgba(255,255,255,.65); }
-    .pf-hero__body { position: relative; z-index: 2; margin-top: -58px; padding: 0 20px 22px; }
-    .pf-hero__top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
-    .pf-avatar { width: 104px; height: 104px; flex: none; border-radius: 28px; overflow: hidden; border: 4px solid var(--yz-surface-1, #0a0c10); background: var(--yz-surface-2, #11141a); box-shadow: 0 18px 45px -24px rgba(0,0,0,.95); display: grid; place-items: center; font-family: 'Cinzel', serif; font-size: 2rem; color: var(--yz-accent); }
-    .pf-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .pf-identity { min-width: 0; flex: 1 1 320px; padding-bottom: 2px; }
-    .pf-name { margin: 0; font-family: 'Cinzel', serif; font-size: clamp(1.4rem, 4vw, 2.1rem); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: var(--yz-text, #fff); word-break: break-word; }
-    .pf-handle { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--kv-font-mono); font-size: 11px; color: var(--yz-text-tertiary, #a0a7b8); }
-    .pf-copy { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--yz-border, rgba(255,255,255,.1)); color: inherit; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
-    .pf-meta { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--yz-text-tertiary, #a0a7b8); }
-    .pf-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--yz-accent) 35%, transparent); background: color-mix(in srgb, var(--yz-accent) 12%, transparent); color: var(--yz-accent); font-weight: 700; }
-    .pf-ledger { margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--yz-border, rgba(255,255,255,.08)); border-bottom: 1px solid var(--yz-border, rgba(255,255,255,.08)); }
-    .pf-ledger__cell { padding: 14px 8px; text-align: center; position: relative; }
-    .pf-ledger__cell + .pf-ledger__cell::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: var(--yz-border, rgba(255,255,255,.08)); }
-    .pf-ledger__value { font-family: var(--kv-font-mono); font-size: clamp(1rem, 3vw, 1.45rem); font-weight: 700; color: var(--yz-text, #fff); }
-    .pf-ledger__value.is-accent { color: var(--yz-accent); }
-    .pf-ledger__label { margin-top: 3px; font-size: 9px; text-transform: uppercase; letter-spacing: .14em; color: var(--yz-text-tertiary, #a0a7b8); }
-    .pf-progress { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: var(--yz-surface-2, rgba(255,255,255,.04)); border: 1px solid var(--yz-border, rgba(255,255,255,.06)); }
-    .pf-progress__head { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
-    .pf-progress__track { margin-top: 10px; height: 6px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.08); }
-    .pf-progress__fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--yz-accent) 55%, #6b7280), var(--yz-accent)); }
-    .pf-notes { margin-top: 20px; padding: 22px 20px; border: 1px solid var(--yz-border, rgba(255,255,255,.09)); background: var(--yz-surface-1, #0a0c10); border-radius: 28px; }
-    .pf-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--yz-border, rgba(255,255,255,.08)); }
-    .pf-kicker { font-family: var(--kv-font-mono); font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: var(--yz-accent); }
-    .pf-section-head h2 { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--yz-text, #fff); }
-    .pf-notes__grid { margin-top: 16px; display: grid; gap: 12px; }
-    .pf-note { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 16px; border-radius: 18px; border: 1px solid var(--yz-border, rgba(255,255,255,.07)); background: var(--yz-surface-2, rgba(255,255,255,.025)); }
-    .pf-note__no { font-family: var(--kv-font-mono); font-size: 11px; font-weight: 700; color: var(--yz-accent); opacity: .75; }
-    .pf-note__manga { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--yz-text, #fff); }
-    .pf-note__text { margin-top: 8px; font-size: 12px; line-height: 1.7; color: var(--yz-text-secondary, #c8c4d6); }
-    .pf-note__date { margin-top: 10px; font-family: var(--kv-font-mono); font-size: 9px; color: var(--yz-text-tertiary, #a0a7b8); }
-    .pf-empty { grid-column: 1 / -1; padding: 30px 12px; text-align: center; font-size: 12px; color: var(--yz-text-tertiary, #a0a7b8); }
-    .pf-stamp { width: 52px; height: 52px; margin: 0 auto 14px; display: grid; place-items: center; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--yz-accent) 40%, transparent); background: color-mix(in srgb, var(--yz-accent) 12%, transparent); color: var(--yz-accent); font-family: 'Cinzel', serif; font-size: 1.4rem; animation: pf-breathe calc(var(--dur-slow) * 3) var(--ease-in-out) infinite; }
-    @media (min-width: 640px) {
-      .pf-hero__banner { height: 240px; }
-      .pf-hero__body { margin-top: -78px; padding: 0 30px 28px; }
-      .pf-avatar { width: 124px; height: 124px; border-radius: 32px; }
-      .pf-notes { padding: 28px 30px; }
-    }
-    @media (min-width: 768px) { .pf-notes__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (hover: hover) and (pointer: fine) { .pf-copy:hover { background: color-mix(in srgb, var(--yz-accent) 18%, transparent); color: var(--yz-accent); } }
+    .pf-banner-shade { background-image: linear-gradient(to bottom, rgba(0,0,0,.7), transparent 55%), linear-gradient(to top, #0a0c10, transparent 70%); }
     @keyframes pf-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pf-breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) {
-      .pf-hero, .pf-notes, .pf-ledger, .pf-progress, .pf-note { animation-name: pf-fade !important; animation-duration: var(--dur-slow) !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
-      .pf-stamp { animation-duration: calc(var(--dur-slow) * 3) !important; }
-    }
     @keyframes pf-fade { from { opacity: .65; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .pf-rise { animation-name: pf-fade !important; animation-duration: var(--dur-slow) !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+    }
     .lb-root {
       --lb-accent: #5fd0be;
       --lb-on: #06231f;
@@ -8370,26 +8324,42 @@ function renderSettings() {
 
     function renderPublicProfile() {
       var slug = String((state.params && state.params.slug) || '');
+      function pfIco(name, cls) {
+        var p = {
+          shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+          calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+          copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+          arrow: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+          clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+          chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+          award: '<circle cx="12" cy="8" r="6"/><path d="m15.5 13 1.5 8.5-5-2.7-5 2.7L8.5 13"/>',
+          sparkles: '<path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 3v3M20.5 4.5h-3M5 17v3M6.5 18.5h-3"/>',
+          book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+          flame: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.5-3-5.5.5 2.5-1 4-2 5-1-2-2-4-2-6-3 2-5 4.5-5 7a7 7 0 0 0 5 6.5z"/>',
+          trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'
+        };
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon lucide lucide-' + name + ' ' + (cls || 'h-3.5 w-3.5') + '" aria-hidden="true">' + (p[name] || p.book) + '</svg>';
+      }
       var shell = function (inner) {
         return '<div class="pf-root font-sans text-zinc-200">' +
           '<div class="pf-ambient" aria-hidden="true"></div>' +
-          '<main class="relative mx-auto max-w-5xl w-full px-3.5 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-20 sm:pb-12">' +
-            '<section class="pf-hero pf-d1 p-6 text-center sm:p-8">' + inner + '</section>' +
+          '<main class="relative z-10 mx-auto max-w-6xl w-full px-3.5 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-20 sm:pb-12">' +
+            '<section class="pf-rise pf-d1 relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.08] bg-[#0a0c10] px-4 py-8 text-center shadow-2xl sm:px-8 sm:py-10">' + inner + '</section>' +
           '</main>' +
         '</div>';
       };
       if (!CONFIG.API_BASE_URL) {
-        return shell('<div class="pf-stamp" aria-hidden="true">N</div><h1 class="text-lg font-bold text-zinc-100">Profil publik belum tersedia</h1><p class="mt-2 text-xs text-zinc-500">Backend NexaManga belum terhubung.</p>');
+        return shell('<span class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--yz-accent)]">' + pfIco('sparkles', 'h-5 w-5') + '</span><h1 class="text-lg font-bold text-zinc-100">Profil publik belum tersedia</h1><p class="mt-2 text-xs text-zinc-500">Backend NexaManga belum terhubung.</p>');
       }
       if (state.publicProfileLoading || (!state.publicProfile && !state.publicProfileError && state.publicProfileSlug === slug)) {
-        return shell('<div class="pf-stamp" aria-hidden="true">N</div><p class="text-sm font-semibold text-zinc-200">Membuka arsip profil...</p><p class="mt-1 text-xs text-zinc-500">Menyiapkan identitas pembaca.</p>');
+        return shell('<span class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--yz-accent)]">' + pfIco('book', 'h-5 w-5') + '</span><p class="text-sm font-semibold text-zinc-200">Membuka arsip profil...</p><p class="mt-1 text-xs text-zinc-500">Menyiapkan identitas pembaca.</p>');
       }
       if (state.publicProfileError) {
-        return shell('<div class="pf-stamp" aria-hidden="true">!</div><h1 class="text-lg font-bold text-zinc-100">Profil tidak tersedia</h1><p class="mt-2 text-xs text-zinc-500">' + escapeHtml(state.publicProfileError) + '</p><button type="button" data-action="public-profile-retry" class="' + yzBtnClass(true) + ' mt-5">Coba Lagi</button><div class="mt-4"><a class="text-xs text-zinc-400 hover:text-white" href="' + publicHref('/leaderboard') + '">Kembali ke Leaderboard</a></div></div>');
+        return shell('<span class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-rose-300">' + pfIco('shield', 'h-5 w-5') + '</span><h1 class="text-lg font-bold text-zinc-100">Profil tidak tersedia</h1><p class="mt-2 text-xs text-zinc-500">' + escapeHtml(state.publicProfileError) + '</p><button type="button" data-action="public-profile-retry" class="' + yzBtnClass(true) + ' mt-5">Coba Lagi</button><div class="mt-4"><a class="text-xs text-zinc-400 hover:text-white" href="' + publicHref('/leaderboard') + '">Kembali ke Leaderboard</a></div>');
       }
       var profile = state.publicProfile;
       if (!profile || profile.slug !== slug) {
-        return shell('<div class="pf-stamp" aria-hidden="true">N</div><p class="text-xs text-zinc-500">Memuat profil publik...</p>');
+        return shell('<span class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-[var(--yz-accent)]">' + pfIco('book', 'h-5 w-5') + '</span><p class="text-xs text-zinc-500">Memuat profil publik...</p>');
       }
       var progress = profile.progress || {};
       var totalXp = Math.max(0, Math.floor(Number(progress.total_xp) || 0));
@@ -8401,7 +8371,10 @@ function renderSettings() {
       var tier = progress.tier || {};
       var tierRank = String(tier.name || 'Novice') + (tier.division ? ' ' + tier.division : '');
       var displayName = String(profile.name || 'Member');
+      var username = String(profile.username || 'member');
       var initial = escapeHtml(displayName.charAt(0).toUpperCase() || 'M');
+      var joined = escapeHtml(String(profile.created_at || '').slice(0, 10) || '—');
+      var roleLabel = profile.role === 'admin' ? 'Administrator' : 'Pembaca';
       var avatarHtml = profile.avatar
         ? '<img src="' + escapeHtml(profile.avatar) + '" alt="' + escapeHtml(displayName) + '" class="h-full w-full object-cover" referrerpolicy="no-referrer"/>'
         : initial;
@@ -8412,54 +8385,76 @@ function renderSettings() {
       var ownPublicSlug = String((state.user && (state.user.publicSlug || state.user.public_slug)) || '');
       var publicEffect = profileEffectById(publicEffectId) || (ownPublicSlug && ownPublicSlug === slug ? profileEffectById(profileOverride().bannerEffect) : null);
       var comments = Array.isArray(profile.comments) ? profile.comments : [];
-      var commentsHtml = comments.length ? comments.map(function (comment, i) {
+      var tierBadge = '<span class="relative inline-flex items-center overflow-hidden rounded-full border border-zinc-600/60 bg-[#0d0f12]/90 font-bold tracking-tight whitespace-nowrap select-none shrink-0 h-5 pl-0.5 pr-2 text-[11px] gap-1 text-zinc-300" title="' + escapeHtml(tierRank + ' · Level ' + level) + '"><span class="relative grid place-items-center rounded-full bg-gradient-to-br shrink-0 h-4 w-4 from-zinc-600 to-zinc-400">' + pfIco('shield', 'h-2.5 w-2.5 text-black/75') + '</span><span class="opacity-90">' + escapeHtml(tierRank) + '</span><span class="tabular-nums opacity-80">Lv.' + level + '</span></span>';
+      var copyButton = '<button type="button" data-action="public-profile-copy" class="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors cursor-pointer touch-manipulation" aria-label="Salin URL profil">' + pfIco('copy', 'h-3.5 w-3.5 text-zinc-400') + '<span>Salin Tautan</span></button>';
+      var leaderboardButton = '<a href="' + publicHref('/leaderboard') + '" class="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] px-3.5 py-2 text-xs font-semibold text-zinc-200 transition-colors">' + pfIco('trophy', 'h-3.5 w-3.5 text-zinc-400') + '<span>Leaderboard</span></a>';
+      var commentsHtml = comments.length ? comments.slice(0, 4).map(function (comment, i) {
         var href = comment.manga_slug ? publicHref('/manga/' + encodeURIComponent(comment.manga_slug)) : publicHref('/catalog');
         var text = String(comment.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
-        return '<article class="pf-note pf-d' + Math.min(i + 2, 4) + '">' +
-          '<span class="pf-note__no">' + String(i + 1).padStart(2, '0') + '</span>' +
-          '<div class="min-w-0">' +
-            '<a href="' + escapeHtml(href) + '" class="pf-note__manga hover:text-[var(--yz-accent)]">' + yzIco('book', 'h-3.5 w-3.5') + '<span>' + escapeHtml(comment.manga_title || 'Diskusi Manga') + '</span></a>' +
-            '<p class="pf-note__text">' + escapeHtml(text) + '</p>' +
-            '<p class="pf-note__date">' + escapeHtml(String(comment.created_at || '').slice(0, 10) || '—') + '</p>' +
+        return '<article class="group flex items-start gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition-colors hover:border-white/[0.16]">' +
+          '<span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.04] font-mono text-[10px] font-bold text-[var(--yz-accent)]">' + String(i + 1).padStart(2, '0') + '</span>' +
+          '<div class="min-w-0 flex-1">' +
+            '<a href="' + escapeHtml(href) + '" class="inline-flex max-w-full items-center gap-1.5 text-[11px] font-bold text-white transition-colors hover:text-[var(--yz-accent)]">' + pfIco('book', 'h-3.5 w-3.5 shrink-0 text-[var(--yz-accent)]') + '<span class="truncate">' + escapeHtml(comment.manga_title || 'Diskusi Manga') + '</span>' + pfIco('arrow', 'h-3 w-3 shrink-0 text-zinc-600') + '</a>' +
+            '<p class="mt-2 break-words text-xs leading-6 text-zinc-300">' + escapeHtml(text) + '</p>' +
+            '<p class="mt-2 font-mono text-[10px] text-zinc-500">' + escapeHtml(String(comment.created_at || '').slice(0, 10) || '—') + '</p>' +
           '</div>' +
         '</article>';
-      }).join('') : '<p class="pf-empty">Belum ada catatan publik. Komentarmu pada manga akan muncul di sini.</p>';
+      }).join('') : '<p class="rounded-2xl border border-dashed border-white/[0.09] bg-white/[0.02] px-4 py-8 text-center text-xs text-zinc-500">Belum ada catatan publik. Komentar pada manga akan muncul di sini.</p>';
       return '<div class="pf-root font-sans text-zinc-200">' +
         '<div class="pf-ambient" aria-hidden="true"></div>' +
-        '<main class="relative mx-auto max-w-5xl w-full px-3.5 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-20 sm:pb-12">' +
+        '<main class="relative z-10 mx-auto max-w-6xl w-full px-3.5 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-20 sm:pb-12">' +
           renderProfileEffectOverlay(publicEffect, 'pe-overlay--public') +
-          '<section class="pf-hero pf-d1">' +
-            '<div class="pf-hero__banner" style="background-image:' + bannerCss + '" role="img" aria-label="Banner profil ' + escapeHtml(displayName) + '">' +
-              '<span class="pf-hero__stamp" aria-hidden="true">NEXA / READER FILE</span>' +
-              '<span class="pf-hero__sigil" aria-hidden="true">' + initial + '</span>' +
+          '<section class="pf-rise pf-d1 relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.08] bg-[#0a0c10] shadow-2xl">' +
+            '<div data-profile-banner class="relative h-36 sm:h-52 md:h-64 w-full overflow-hidden" style="background-image:' + bannerCss + '" role="img" aria-label="Banner profil ' + escapeHtml(displayName) + '">' +
+              '<div class="pf-banner-shade absolute inset-0 pointer-events-none"></div>' +
+              '<span class="absolute left-4 top-4 z-10 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-300">Public profile / ' + escapeHtml(username) + '</span>' +
+              '<span class="absolute -right-2 top-1 z-0 select-none font-serif text-[110px] font-black leading-none text-white/[0.07] sm:text-[150px]" aria-hidden="true">' + initial + '</span>' +
             '</div>' +
-            '<div class="pf-hero__body">' +
-              '<div class="pf-hero__top">' +
-                '<div class="flex items-center gap-4">' +
-                  '<div class="pf-avatar">' + avatarHtml + '</div>' +
-                  '<div class="pf-identity">' +
-                    '<h1 class="pf-name">' + escapeHtml(displayName) + '</h1>' +
-                    '<div class="pf-handle"><span class="font-semibold text-zinc-300">@' + escapeHtml(profile.username || 'member') + '</span><span aria-hidden="true">&middot;</span><span>profile/' + escapeHtml(profile.slug) + '</span><button type="button" data-action="public-profile-copy" class="pf-copy cursor-pointer" aria-label="Salin URL profil">' + yzIco('copy', 'h-3 w-3') + '</button></div>' +
-                    '<div class="pf-meta"><span class="pf-pill">' + yzIco('shield', 'h-3 w-3') + escapeHtml(tierRank) + ' &middot; Lv.' + level + '</span><span>' + escapeHtml(profile.role || 'member') + '</span><span aria-hidden="true">&middot;</span><span>Bergabung ' + escapeHtml(String(profile.created_at || '').slice(0, 10) || '—') + '</span></div>' +
+            '<div class="relative z-10 px-4 pb-5 sm:px-7 sm:pb-7 -mt-12 sm:-mt-16">' +
+              '<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">' +
+                '<div class="flex flex-col sm:flex-row items-center sm:items-end gap-4 text-center sm:text-left">' +
+                  '<div class="relative h-24 w-24 shrink-0 overflow-hidden rounded-full bg-[#0a0c10] ring-4 ring-[#0a0c10] shadow-2xl sm:h-28 sm:w-28 flex items-center justify-center text-2xl font-extrabold text-[var(--yz-accent)]">' + avatarHtml + '</div>' +
+                  '<div class="min-w-0 pb-0.5">' +
+                    '<span class="block font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--yz-accent)]">Reader file</span>' +
+                    '<h1 class="mt-1 text-xl sm:text-3xl font-extrabold tracking-tight text-white break-words">' + escapeHtml(displayName) + '</h1>' +
+                    '<div class="mt-1 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-zinc-500 sm:justify-start"><span class="font-semibold text-zinc-300">@' + escapeHtml(username) + '</span><span aria-hidden="true">&middot;</span><span>profile/' + escapeHtml(profile.slug) + '</span></div>' +
+                    '<div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 sm:justify-start">' + tierBadge + '<span class="inline-flex items-center gap-1">' + pfIco('calendar', 'h-3 w-3 text-zinc-500') + '<span>Gabung ' + joined + '</span></span><span aria-hidden="true">&middot;</span><span>' + escapeHtml(roleLabel) + '</span></div>' +
                   '</div>' +
                 '</div>' +
-                '<a href="' + publicHref('/leaderboard') + '" class="' + yzBtnClass(false) + ' shrink-0">Lihat Leaderboard</a>' +
+                '<div class="flex flex-wrap items-center justify-center gap-2 md:justify-end">' + copyButton + leaderboardButton + '</div>' +
               '</div>' +
-              '<div class="pf-ledger pf-d2">' +
-                '<div class="pf-ledger__cell"><div class="pf-ledger__value">' + totalXp.toLocaleString('id-ID') + '</div><div class="pf-ledger__label">Total XP</div></div>' +
-                '<div class="pf-ledger__cell"><div class="pf-ledger__value is-accent">Lv.' + level + '</div><div class="pf-ledger__label">' + streakDays + ' hari streak</div></div>' +
-                '<div class="pf-ledger__cell"><div class="pf-ledger__value">' + comments.length + '</div><div class="pf-ledger__label">Catatan publik</div></div>' +
+              '<div class="mt-5 grid grid-cols-3 divide-x divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-white/[0.025] py-3 text-center tabular-nums">' +
+                '<div class="px-2"><div class="text-sm sm:text-lg font-extrabold text-white">' + totalXp.toLocaleString('id-ID') + '</div><div class="mt-0.5 text-[10px] sm:text-[11px] text-zinc-400">Total XP</div></div>' +
+                '<div class="px-2"><div class="text-sm sm:text-lg font-extrabold text-[var(--yz-accent)]">Lv.' + level + '</div><div class="mt-0.5 text-[10px] sm:text-[11px] text-zinc-400">' + streakDays + 'd streak</div></div>' +
+                '<div class="px-2"><div class="text-sm sm:text-lg font-extrabold text-white">' + comments.length + '</div><div class="mt-0.5 text-[10px] sm:text-[11px] text-zinc-400">Catatan</div></div>' +
               '</div>' +
-              '<div class="pf-progress pf-d3">' +
-                '<div class="pf-progress__head"><span class="font-semibold text-zinc-100">' + escapeHtml(tierRank) + '</span><span class="font-mono text-zinc-400">' + xpInto + ' / ' + levelCost + ' XP</span></div>' +
-                '<div class="pf-progress__track"><div class="pf-progress__fill" style="width:' + xpPercent + '%"></div></div>' +
+              '<div class="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">' +
+                '<div class="flex items-center justify-between gap-3 text-xs tabular-nums"><span class="inline-flex items-center gap-2 font-semibold text-white">' + tierBadge + '<span>Level ' + level + '</span></span><span class="font-mono text-zinc-300">' + xpInto + ' / ' + levelCost + ' XP</span></div>' +
+                '<div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-white/[0.07] ring-1 ring-inset ring-white/5"><div class="h-full rounded-full bg-gradient-to-r from-zinc-600 to-zinc-400 transition-all duration-500" style="width:' + xpPercent + '%"></div></div>' +
+                '<div class="mt-2 flex items-center justify-between text-[11px] text-zinc-400 tabular-nums"><span>' + xpPercent + '.0% complete</span><span class="font-medium text-zinc-300">' + (levelCost - xpInto) + ' XP to Lv.' + (level + 1) + '</span></div>' +
               '</div>' +
             '</div>' +
           '</section>' +
-          '<section class="pf-notes pf-d4">' +
-            '<div class="pf-section-head"><div><span class="pf-kicker">Community trace</span><h2>Catatan Publik</h2></div><span class="text-[10px] text-zinc-500">' + comments.length + ' terbaru</span></div>' +
-            '<div class="pf-notes__grid">' + commentsHtml + '</div>' +
-          '</section>' +
+          '<div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,.85fr)]">' +
+            '<section class="pf-rise pf-d2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0c10] shadow-xl">' +
+              '<div class="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5 sm:px-5"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Community trace</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Catatan Publik</h2></div><span class="font-mono text-[10px] text-zinc-500">' + comments.length + ' terbaru</span></div>' +
+              '<div class="space-y-3 p-4 sm:p-5">' + commentsHtml + '</div>' +
+            '</section>' +
+            '<aside class="flex flex-col gap-5">' +
+              '<section class="pf-rise pf-d3 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0c10] shadow-xl">' +
+                '<div class="flex items-center justify-between border-b border-white/[0.07] px-4 py-3.5"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Reader file</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Ringkasan</h2></div>' + pfIco('award', 'h-4 w-4 text-[var(--yz-accent)]') + '</div>' +
+                '<div class="space-y-2 p-4">' +
+                  '<div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"><span class="inline-flex items-center gap-2 text-[11px] text-zinc-400">' + pfIco('award', 'h-3.5 w-3.5 text-zinc-500') + 'Peringkat</span><b class="text-[11px] text-white">' + escapeHtml(tierRank) + '</b></div>' +
+                  '<div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"><span class="inline-flex items-center gap-2 text-[11px] text-zinc-400">' + pfIco('flame', 'h-3.5 w-3.5 text-zinc-500') + 'Streak</span><b class="font-mono text-[11px] text-white">' + streakDays + ' hari</b></div>' +
+                  '<div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"><span class="inline-flex items-center gap-2 text-[11px] text-zinc-400">' + pfIco('chat', 'h-3.5 w-3.5 text-zinc-500') + 'Catatan publik</span><b class="font-mono text-[11px] text-white">' + comments.length + '</b></div>' +
+                '</div>' +
+              '</section>' +
+              '<section class="pf-rise pf-d4 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0c10] shadow-xl">' +
+                '<div class="border-b border-white/[0.07] px-4 py-3.5"><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Profile link</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Bagikan Profil</h2></div>' +
+                '<div class="p-4"><div class="mb-3 truncate rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] text-zinc-300">profile/' + escapeHtml(profile.slug) + '</div>' + copyButton + '</div>' +
+              '</section>' +
+            '</aside>' +
+          '</div>' +
         '</main>' +
       '</div>';
     }
