@@ -76,6 +76,13 @@ const {
   recordTrack,
   readAnalytics
 } = require('../lib/db');
+const {
+  LEVEL_STEP,
+  MAX_LEVEL,
+  TIERS,
+  XP_AMOUNTS,
+  XP_RULES
+} = require('../lib/progress');
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -834,7 +841,7 @@ async function handler(req, res) {
         { sub: user.id, user: { name: user.name, avatar: user.avatar } },
         'welcome',
         user.id,
-        25
+        XP_AMOUNTS.welcome
       );
       const token = createSessionToken(user);
       return redirect(res, `${state.returnOrigin}/?auth_token=${encodeURIComponent(token)}#/akun`);
@@ -919,6 +926,26 @@ async function handler(req, res) {
       const profile = await readPublicProfile(slug);
       if (!profile) throw new HttpError(404, 'Profil publik tidak ditemukan.');
       return sendJson(res, 200, profile);
+    }
+
+    if (route === 'progress/rules' && req.method === 'GET') {
+      return sendJson(res, 200, { levelStep: LEVEL_STEP, maxLevel: MAX_LEVEL, tiers: TIERS, rules: XP_RULES });
+    }
+
+    if (route === 'progress/check-in' && req.method === 'POST') {
+      enforceRateLimit(req, 'progress-check-in', 12);
+      const claims = await freshSessionClaims(req);
+      if (!claims || !claims.sub) throw new HttpError(401, 'Sesi tidak valid atau sudah berakhir. Silakan masuk kembali.');
+      const progress = await awardXp({
+        userId: claims.sub,
+        username: claims.user && claims.user.name ? claims.user.name : '',
+        name: claims.user && claims.user.name ? claims.user.name : 'Member',
+        avatar: claims.user && claims.user.avatar ? claims.user.avatar : null,
+        activity: 'daily_login',
+        refKey: new Date().toISOString().slice(0, 10),
+        amount: XP_AMOUNTS.daily_login
+      });
+      return sendJson(res, 200, { ok: true, awarded: !!progress, progress });
     }
 
     const progressRoute = route.match(/^user\/([^/]+)\/xp$/);
@@ -1112,7 +1139,7 @@ async function handler(req, res) {
       let updated;
       await updateCatalog((catalog) => { updated = incrementMangaViews(catalog, view.mangaId || id); });
       if (view.recorded) {
-        await awardProgress(claims, 'manga_view', `${updated.id}:${new Date().toISOString().slice(0, 10)}`, 3);
+        await awardProgress(claims, 'manga_view', `${updated.id}:${new Date().toISOString().slice(0, 10)}`, XP_AMOUNTS.manga_view);
       }
       return sendJson(res, 200, { ok: true, views: updated.views, tracked: view.recorded });
     }
@@ -1221,6 +1248,22 @@ async function handler(req, res) {
       return sendJson(res, 200, { from, to, totals: { pageviews: totals.pageviews, visitors: totals.visitors, visits: totals.visits, average: Number(avg.toFixed(1)) }, daily: rows });
     }
 
+    if (route === 'chapter/open' && req.method === 'POST') {
+      enforceRateLimit(req, 'chapter-open', 120);
+      const claims = await freshSessionClaims(req);
+      if (!claims || !claims.sub) throw new HttpError(401, 'Sesi tidak valid atau sudah berakhir. Silakan masuk kembali.');
+      const body = await readBody(req);
+      const chapterId = typeof body.chapterId === 'string' ? body.chapterId.trim().slice(0, 100) : '';
+      const mangaId = typeof body.mangaId === 'string' ? body.mangaId.trim().slice(0, 100) : '';
+      if (!chapterId || !mangaId) throw new HttpError(400, 'Chapter tidak valid.');
+      const catalog = await readCatalog();
+      const manga = (catalog.manga || []).find((item) => item.id === mangaId);
+      const chapter = (catalog.chapters || []).find((item) => item.id === chapterId && item.mangaId === mangaId);
+      if (!manga || !chapter) throw new HttpError(404, 'Chapter tidak ditemukan.');
+      const progress = await awardProgress(claims, 'chapter_opened', `chapter:${chapter.id}`, XP_AMOUNTS.chapter_opened);
+      return sendJson(res, 200, { ok: true, awarded: !!progress, progress });
+    }
+
     if (route === 'chapter/download' && req.method === 'POST') {
       enforceRateLimit(req, 'chapter-download', 12);
       await requireAccount(req);
@@ -1250,7 +1293,7 @@ async function handler(req, res) {
       let result;
       await updateCatalog((catalog) => { result = addChapterReaction(catalog, { ...body, voterId: key }); });
       if (result && result.userVote) {
-        await awardProgress(claims, 'reaction', `chapter:${body.chapterId}`, 2);
+        await awardProgress(claims, 'reaction', `chapter:${body.chapterId}`, XP_AMOUNTS.reaction);
       }
       return sendJson(res, 200, result);
     }
@@ -1263,7 +1306,7 @@ async function handler(req, res) {
       let result;
       await updateCatalog((catalog) => { result = addMangaReaction(catalog, { ...body, voterId: key }); });
       if (result && result.userVote) {
-        await awardProgress(claims, 'reaction', `manga:${body.mangaId}`, 2);
+        await awardProgress(claims, 'reaction', `manga:${body.mangaId}`, XP_AMOUNTS.reaction);
       }
       return sendJson(res, 200, result);
     }
@@ -1271,10 +1314,33 @@ async function handler(req, res) {
     if (route === 'comment/upvote' && req.method === 'POST') {
       enforceRateLimit(req, 'comment-upvote', 120);
       const body = await readBody(req);
-      const key = requestViewerKey(req, await freshSessionClaims(req));
+      const claims = await freshSessionClaims(req);
+      const key = requestViewerKey(req, claims);
       let updated;
-      await updateCatalog((catalog) => { updated = upvoteComment(catalog, { ...body, voterId: key }); });
-      return sendJson(res, 200, { comment: sanitizeComment(updated, key) });
+      let alreadyVoted = false;
+      await updateCatalog((catalog) => {
+        const target = (catalog.comments || []).find((item) => item.id === body.id);
+        alreadyVoted = !!(target && Array.isArray(target.upvotes) && target.upvotes.includes(key));
+        updated = upvoteComment(catalog, { ...body, voterId: key });
+      });
+      var upvoteProgress = null;
+      if (claims && claims.sub && updated && updated.userId && updated.userId !== claims.sub &&
+          !alreadyVoted && Array.isArray(updated.upvotes) && updated.upvotes.includes(key)) {
+        try {
+          upvoteProgress = await awardXp({
+            userId: updated.userId,
+            username: updated.authorName || 'Member',
+            name: updated.authorName || 'Member',
+            avatar: updated.authorAvatar || null,
+            activity: 'comment_upvote_received',
+            refKey: `upvote:${updated.id}:${key}`,
+            amount: XP_AMOUNTS.comment_upvote_received
+          });
+        } catch (error) {
+          console.error('[progress] gagal mencatat XP upvote komentar:', error && error.message ? error.message : error);
+        }
+      }
+      return sendJson(res, 200, { comment: sanitizeComment(updated, key), awarded: !!upvoteProgress, progress: upvoteProgress });
     }
 
     if (route === 'comment/image' && req.method === 'POST') {
@@ -1419,7 +1485,7 @@ async function handler(req, res) {
             avatar: approved.authorAvatar || null,
             activity: 'comment_approved',
             refKey: approved.id,
-            amount: 25
+            amount: XP_AMOUNTS.comment_approved
           });
         } catch (error) {
           console.error('[progress] gagal mencatat XP persetujuan komentar:', error && error.message ? error.message : error);

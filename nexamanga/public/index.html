@@ -4720,6 +4720,16 @@ function yzBtnClass(primary) {
        CONTACT_EMAIL: '' /* Diisi dari Pengaturan Admin */
     };
 
+      var FALLBACK_XP_RULES = [
+        { activity: 'welcome', amount: 50, label: 'Bergabung', description: 'Bonus sekali saat akun pertama kali terdaftar.', cadence: 'Sekali per akun' },
+        { activity: 'daily_login', amount: 10, label: 'Check-in harian', description: 'Kunjungan pertama ke akun pada hari kalender UTC.', cadence: 'Sekali per hari' },
+        { activity: 'manga_view', amount: 2, label: 'Baca manga', description: 'Membuka halaman detail manga atau chapter.', cadence: 'Sekali per manga per hari' },
+        { activity: 'chapter_opened', amount: 2, label: 'Buka chapter', description: 'Membuka chapter yang sah di reader.', cadence: 'Sekali per chapter' },
+        { activity: 'reaction', amount: 1, label: 'Reaksi', description: 'Memberi reaksi pada manga atau chapter.', cadence: 'Sekali per target' },
+        { activity: 'comment_approved', amount: 40, label: 'Komentar disetujui', description: 'Komentar yang lolos moderasi admin.', cadence: 'Sekali per komentar' },
+        { activity: 'comment_upvote_received', amount: 5, label: 'Upvote diterima', description: 'Upvote baru dari pembaca lain pada komentarmu.', cadence: 'Sekali per voter per komentar' }
+      ];
+
     /* =========================================================================
        STATE & PENGATURAN LOKAL NON-KATALOG
        ========================================================================= */
@@ -4791,7 +4801,11 @@ function yzSettingRead(key, fallback) {
         userProgress: null,
        userProgressLoaded: false,
        userProgressLoading: false,
-      yzSidebarExpanded: false,
+       xpRules: null,
+       xpRulesLoaded: false,
+       xpRulesLoading: false,
+       yzSidebarExpanded: false,
+
       heroSlide: 0,
       heroCount: 0,
       heroTrackPosition: 1,
@@ -5527,6 +5541,10 @@ function yzSettingRead(key, fallback) {
           c.userUpvoted = !!res.comment.userUpvoted;
           delete c.upvotes;
           paintUpvoteDom(id, c.upvoteCount, c.userUpvoted);
+          if (res.awarded) {
+            state.userProgressLoaded = false;
+            if (state.route === 'account') loadUserProgress(true);
+          }
         }).catch(function (err) {
           if (typeof before.upvoteCount === 'number') c.upvoteCount = before.upvoteCount;
           else delete c.upvoteCount;
@@ -6164,9 +6182,55 @@ function trackPageview() {
         });
     }
 
+    function currentXpRules() {
+      return state.xpRules && Array.isArray(state.xpRules.rules) ? state.xpRules.rules : FALLBACK_XP_RULES;
+    }
+    function renderXpGuide(compact) {
+      var rules = currentXpRules();
+      var levelStep = state.xpRules && state.xpRules.levelStep ? state.xpRules.levelStep : 220;
+      var items = rules.map(function (rule) {
+        return '<li class="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">' +
+          '<span class="mt-0.5 inline-flex shrink-0 items-center rounded-lg border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--yz-accent)]">+' + escapeHtml(String(rule.amount)) + '</span>' +
+          '<span class="min-w-0 flex-1"><span class="block text-[11px] font-bold text-zinc-100">' + escapeHtml(rule.label || rule.activity) + '</span>' + (compact ? '' : '<span class="mt-0.5 block text-[10px] leading-5 text-zinc-500">' + escapeHtml(rule.description || '') + '</span>') + '</span>' +
+          '<span class="shrink-0 text-[9px] uppercase tracking-wider text-zinc-600">' + escapeHtml(rule.cadence || '') + '</span>' +
+        '</li>';
+      }).join('');
+      return '<section class="' + yzCardClass() + '"><div class="flex items-center justify-between gap-3"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Progress system</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Cara Mendapat XP</h2></div><span class="font-mono text-[10px] text-zinc-500">' + levelStep + ' XP / level</span></div><ul class="mt-3 space-y-2">' + items + '</ul><p class="mt-3 text-[10px] leading-5 text-zinc-500">Total XP lama tetap dihitung. Penghargaan hanya dicatat sekali oleh server untuk setiap aktivitas yang memenuhi syarat.</p></section>';
+    }
+    function loadXpRules() {
+      if (!CONFIG.API_BASE_URL || state.xpRulesLoaded || state.xpRulesLoading) return Promise.resolve(null);
+      state.xpRulesLoading = true;
+      return fetch(CONFIG.API_BASE_URL + '/api/progress/rules').then(parseApiResponse).then(function (json) {
+        state.xpRules = json || null;
+        state.xpRulesLoaded = true;
+        state.xpRulesLoading = false;
+        render();
+        return json;
+      }).catch(function () {
+        state.xpRulesLoaded = true;
+        state.xpRulesLoading = false;
+        return null;
+      });
+    }
+    function maybeDailyCheckIn() {
+      if (!CONFIG.API_BASE_URL || !state.user || !state.adminToken) return;
+      var day = new Date().toISOString().slice(0, 10);
+      var marked = '';
+      try { marked = localStorage.getItem('kv_xp_checkin_date') || ''; } catch (e) {}
+      if (marked === day) return;
+      try { localStorage.setItem('kv_xp_checkin_date', day); } catch (e) {}
+      apiPublicWrite('/api/progress/check-in', {}).then(function (res) {
+        if (!res || !res.awarded) return;
+        state.userProgressLoaded = false;
+        if (state.route === 'account') loadUserProgress(true);
+      }).catch(function () {
+        try { localStorage.removeItem('kv_xp_checkin_date'); } catch (e) {}
+      });
+    }
+
     var userProgressRequestId = 0;
-    function loadUserProgress() {
-      if (!CONFIG.API_BASE_URL || !state.user || state.userProgressLoaded) return Promise.resolve(null);
+    function loadUserProgress(force) {
+      if (!CONFIG.API_BASE_URL || !state.user || (!force && state.userProgressLoaded)) return Promise.resolve(null);
       var requestId = ++userProgressRequestId;
       state.userProgressLoading = true;
       render();
@@ -7166,9 +7230,15 @@ function renderCommentSection(manga, chapterId) {
             if (viewedManga && typeof res.views === 'number') viewedManga.views = res.views;
             render();
           }).catch(function () {});
+          apiPublicWrite('/api/chapter/open', { chapterId: chapter.id, mangaId: manga.id }).then(function (res) {
+            if (!res || !res.awarded) return;
+            state.userProgressLoaded = false;
+            if (state.route === 'account') loadUserProgress(true);
+          }).catch(function () {});
         }
       }
       var pages = chapter.pages || [];
+
       var pageWidth = yzReaderPageWidth();
       var frameStyle = '--yz-reader-width:100%;--yz-reader-gap:0px;';
       var pagesHtml = pages.map(function (p, index) { return renderReaderPage(p, manga.title, chapter.number, index + 1, index < 3, pageWidth); }).join('');
@@ -8277,7 +8347,7 @@ function renderSettings() {
       '</div>';
       var libraryView = '<div class="grid gap-4 md:grid-cols-2 pt-1"><section class="' + yzCardClass() + '"><div class="flex items-center justify-between"><h2 class="text-sm font-black text-white">Lanjutkan Membaca</h2><span class="text-[10px] text-zinc-500">' + historyItems.length + ' judul</span></div><div class="mt-4 space-y-3">' + historyHtml + '</div></section><section class="' + yzCardClass() + '"><div class="flex items-center justify-between"><h2 class="text-sm font-black text-white">Bookmark</h2><a class="text-[11px] text-zinc-500 hover:text-white" href="' + publicHref('/archive') + '">Jelajahi &rarr;</a></div><div class="mt-4">' + bookmarkHtml + '</div></section></div>';
       var communityView = '<div class="' + yzCardClass() + ' space-y-3 pt-1"><div class="flex items-center justify-between"><h2 class="text-sm font-black text-white">Diskusi Komunitas</h2><span class="text-[10px] text-zinc-500">' + ownComments.length + ' komentar</span></div>' + recentCommentsHtml + '</div>';
-      var badgeView = '<div class="grid gap-3 md:grid-cols-2 pt-1"><section class="' + yzCardClass() + '"><div class="flex items-center justify-between"><span class="inline-flex items-center gap-2 font-semibold text-white">' + tierBadge + '<span>Level ' + level + '</span></span><span class="font-mono text-zinc-300">' + xpInto + ' / ' + levelCost + ' XP</span></div><div class="mt-3 h-2 w-full rounded-full bg-white/[0.07] overflow-hidden ring-1 ring-inset ring-white/5"><div class="h-full rounded-full bg-gradient-to-r transition-all duration-500 from-zinc-600 to-zinc-400" style="width: ' + xpPercent + '%"></div></div><div class="mt-2 flex items-center justify-between text-[11px] text-zinc-400 tabular-nums"><span>' + xpPercent + '.0% complete</span><span class="font-medium text-zinc-300">' + (levelCost - xpInto) + ' XP to Lv.' + (level + 1) + '</span></div></section><section class="' + yzCardClass() + '"><span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Reactions</span><div class="mt-2 flex items-center gap-1 flex-wrap">' + reactions + '</div></section></div>';
+      var badgeView = '<div class="grid gap-3 md:grid-cols-2 pt-1"><section class="' + yzCardClass() + '"><div class="flex items-center justify-between"><span class="inline-flex items-center gap-2 font-semibold text-white">' + tierBadge + '<span>Level ' + level + '</span></span><span class="font-mono text-zinc-300">' + xpInto + ' / ' + levelCost + ' XP</span></div><div class="mt-3 h-2 w-full rounded-full bg-white/[0.07] overflow-hidden ring-1 ring-inset ring-white/5"><div class="h-full rounded-full bg-gradient-to-r transition-all duration-500 from-zinc-600 to-zinc-400" style="width: ' + xpPercent + '%"></div></div><div class="mt-2 flex items-center justify-between text-[11px] text-zinc-400 tabular-nums"><span>' + xpPercent + '.0% complete</span><span class="font-medium text-zinc-300">' + (levelCost - xpInto) + ' XP to Lv.' + (level + 1) + '</span></div></section><section class="' + yzCardClass() + '"><span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block">Reactions</span><div class="mt-2 flex items-center gap-1 flex-wrap">' + reactions + '</div></section></div><div class="pt-3">' + renderXpGuide() + '</div>';
       var tabs = [
         ['overview', 'Overview', 'activity'],
         ['library', 'Library', 'tv'],
@@ -8403,8 +8473,8 @@ function renderSettings() {
       return '<div class="pf-root font-sans text-zinc-200">' +
         '<div class="pf-ambient" aria-hidden="true"></div>' +
         '<main class="relative z-10 mx-auto max-w-6xl w-full px-3.5 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-20 sm:pb-12">' +
-          renderProfileEffectOverlay(publicEffect, 'pe-overlay--public') +
           '<section class="pf-rise pf-d1 relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.08] bg-[#0a0c10] shadow-2xl">' +
+            renderProfileEffectOverlay(publicEffect) +
             '<div data-profile-banner class="relative h-36 sm:h-52 md:h-64 w-full overflow-hidden" style="background-image:' + bannerCss + '" role="img" aria-label="Banner profil ' + escapeHtml(displayName) + '">' +
               '<div class="pf-banner-shade absolute inset-0 pointer-events-none"></div>' +
               '<span class="absolute left-4 top-4 z-10 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-300">Public profile / ' + escapeHtml(username) + '</span>' +
@@ -8453,6 +8523,7 @@ function renderSettings() {
                 '<div class="border-b border-white/[0.07] px-4 py-3.5"><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Profile link</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Bagikan Profil</h2></div>' +
                 '<div class="p-4"><div class="mb-3 truncate rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 font-mono text-[11px] text-zinc-300">profile/' + escapeHtml(profile.slug) + '</div>' + copyButton + '</div>' +
               '</section>' +
+              '<div class="pf-rise pf-d4">' + renderXpGuide(true) + '</div>' +
             '</aside>' +
           '</div>' +
         '</main>' +
@@ -10757,7 +10828,7 @@ function renderAdmin() {
       if (kind === 'comics') {
         return '<div class="lb-surface rounded-3xl border py-20 px-6 text-center space-y-3">' + lbIcon('gem', 'w-10 h-10 lb-accent mx-auto') + '<h2 class="lb-ink text-base font-bold">Belum Ada Data Komik</h2><p class="lb-muted text-xs sm:text-sm max-w-sm mx-auto">Belum ada komik yang dibaca pada periode ini. Buka detail atau chapter manga untuk mengisi peringkat.</p></div>';
       }
-      return '<div class="lb-surface rounded-3xl border py-20 px-6 text-center space-y-3">' + lbIcon('trophy', 'w-10 h-10 lb-accent mx-auto') + '<h2 class="lb-ink text-base font-bold">Belum Ada Peringkat</h2><p class="lb-muted text-xs sm:text-sm max-w-sm mx-auto">Belum ada aktivitas baca pada periode ini. Mulai baca dan kumpulkan XP untuk naik peringkat.</p><a href="' + publicHref('/catalog') + '" class="lb-accent-bg inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors">' + lbIcon('compass', 'w-3.5 h-3.5') + '<span>Jelajahi Komik</span></a></div>';
+      return '<div class="lb-surface rounded-3xl border py-20 px-6 text-center space-y-3">' + lbIcon('trophy', 'w-10 h-10 lb-accent mx-auto') + '<h2 class="lb-ink text-base font-bold">Belum Ada Peringkat</h2><p class="lb-muted text-xs sm:text-sm max-w-sm mx-auto">Belum ada aktivitas pada periode ini. Check-in harian, baca manga, buka chapter, dan ikut diskusi untuk mengumpulkan XP.</p><a href="' + publicHref('/catalog') + '" class="lb-accent-bg inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors">' + lbIcon('compass', 'w-3.5 h-3.5') + '<span>Jelajahi Komik</span></a></div>';
     }
     function lbStandingCard(u) {
       return '<a href="' + publicProfileHref(u) + '" class="lb-surface lb-card-hover group relative mb-7 rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden transition-all cursor-pointer">' +
@@ -10811,6 +10882,7 @@ function renderAdmin() {
           return '<button type="button" data-action="leaderboard-range" data-range="' + r.id + '" class="lb-range flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer touch-manipulation border ' + (range === r.id ? 'lb-range-active' : 'border-transparent') + '">' + r.label + '</button>';
         }).join('') + '</div></div></header>' +
         (me && tab === 'users' ? lbStandingCard(me) : '') + content +
+        (tab === 'users' ? '<div class="mt-6">' + renderXpGuide(true) + '</div>' : '') +
         '</div></main>';
     }
                     function renderInfo() {
@@ -10919,6 +10991,8 @@ function renderAdmin() {
           document.body.classList.toggle('kv-public-route', state.route !== 'reader' && state.route !== 'admin');
           applyTheme(false);
         }
+        if (!state.xpRulesLoaded && !state.xpRulesLoading) loadXpRules();
+        if (state.user && state.adminToken) maybeDailyCheckIn();
         if (state.route === 'info' && state.params && state.params.page === 'leaderboard' && !state.leaderboardData && !state.leaderboardLoading) loadLeaderboard();
         if (state.route === 'profile' && state.params && state.params.slug && state.publicProfileSlug !== state.params.slug) loadPublicProfile(state.params.slug);
         if (state.route === 'account' && state.user && !state.userProgressLoaded && !state.userProgressLoading) loadUserProgress();

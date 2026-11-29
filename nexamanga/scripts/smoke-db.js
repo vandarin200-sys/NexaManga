@@ -5,7 +5,7 @@
 
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
-const { publicSlugFor } = require('../lib/progress');
+const { publicSlugFor, XP_AMOUNTS } = require('../lib/progress');
 
 (async () => {
   const databaseUrl = process.env.SMOKE_DATABASE_URL;
@@ -95,24 +95,43 @@ const { publicSlugFor } = require('../lib/progress');
       name: 'Smoke XP',
       activity: 'welcome',
       refKey: accountId,
-      amount: 25
+      amount: XP_AMOUNTS.welcome
     });
-    assert(awarded && awarded.total_xp === 25, 'XP uji tidak tercatat.');
+    assert(awarded && awarded.total_xp === XP_AMOUNTS.welcome, 'XP uji tidak tercatat.');
     const duplicate = await db.awardXp({
       userId: accountId,
       username: 'Smoke XP',
       name: 'Smoke XP',
       activity: 'welcome',
       refKey: accountId,
-      amount: 25
+      amount: XP_AMOUNTS.welcome
     });
     assert(duplicate === null, 'XP duplikat seharusnya diabaikan.');
+    const daily = await db.awardXp({
+      userId: accountId,
+      username: 'Smoke XP',
+      name: 'Smoke XP',
+      activity: 'daily_login',
+      refKey: 'smoke-daily',
+      amount: XP_AMOUNTS.daily_login
+    });
+    assert(daily && daily.total_xp === XP_AMOUNTS.welcome + XP_AMOUNTS.daily_login, 'XP harian tidak tercatat.');
+    const dailyDuplicate = await db.awardXp({
+      userId: accountId,
+      username: 'Smoke XP',
+      name: 'Smoke XP',
+      activity: 'daily_login',
+      refKey: 'smoke-daily',
+      amount: XP_AMOUNTS.daily_login
+    });
+    assert(dailyDuplicate === null, 'XP harian duplikat seharusnya diabaikan.');
+    const expectedTotal = XP_AMOUNTS.welcome + XP_AMOUNTS.daily_login;
     const board = await db.readLeaderboard('all', 50);
-    assert(board.some((item) => item.user_id === accountId && item.score === 25 && item.public_slug === publicSlug), 'Leaderboard XP tidak mengembalikan progres uji.');
+    assert(board.some((item) => item.user_id === accountId && item.score === expectedTotal && item.public_slug === publicSlug), 'Leaderboard XP tidak mengembalikan progres uji.');
     const profile = await db.readUserProgress('smokexp');
-    assert(profile && profile.user_id === accountId && profile.total_xp === 25, 'Profil XP tidak ditemukan.');
+    assert(profile && profile.user_id === accountId && profile.total_xp === expectedTotal, 'Profil XP tidak ditemukan.');
     const publicProfile = await db.readPublicProfile(publicSlug);
-    assert(publicProfile && publicProfile.slug === publicSlug && publicProfile.progress.total_xp === 25, 'Profil publik tidak ditemukan.');
+    assert(publicProfile && publicProfile.slug === publicSlug && publicProfile.progress.total_xp === expectedTotal, 'Profil publik tidak ditemukan.');
     assert(await db.readPublicProfile('zzzzzzzz') === null, 'Slug profil publik tidak valid seharusnya tidak ditemukan.');
     console.log('   ok');
 

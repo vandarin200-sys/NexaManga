@@ -4,7 +4,20 @@ const crypto = require('node:crypto');
 
 const LEVEL_STEP = 220;
 const MAX_LEVEL = 100;
-const XP_ACTIVITIES = Object.freeze(['welcome', 'comment_approved', 'manga_view', 'reaction']);
+const XP_RULES = Object.freeze([
+  { activity: 'welcome', amount: 50, label: 'Bergabung', description: 'Bonus sekali saat akun pertama kali terdaftar.', cadence: 'Sekali per akun' },
+  { activity: 'daily_login', amount: 10, label: 'Check-in harian', description: 'Kunjungan pertama ke akun pada hari kalender UTC.', cadence: 'Sekali per hari' },
+  { activity: 'manga_view', amount: 2, label: 'Baca manga', description: 'Membuka halaman detail manga atau chapter.', cadence: 'Sekali per manga per hari' },
+  { activity: 'chapter_opened', amount: 2, label: 'Buka chapter', description: 'Membuka chapter yang sah di reader.', cadence: 'Sekali per chapter' },
+  { activity: 'reaction', amount: 1, label: 'Reaksi', description: 'Memberi reaksi pada manga atau chapter.', cadence: 'Sekali per target' },
+  { activity: 'comment_approved', amount: 40, label: 'Komentar disetujui', description: 'Komentar yang lolos moderasi admin.', cadence: 'Sekali per komentar' },
+  { activity: 'comment_upvote_received', amount: 5, label: 'Upvote diterima', description: 'Upvote baru dari pembaca lain pada komentarmu.', cadence: 'Sekali per voter per komentar' }
+]);
+const XP_AMOUNTS = Object.freeze(XP_RULES.reduce((map, rule) => {
+  map[rule.activity] = rule.amount;
+  return map;
+}, {}));
+const XP_ACTIVITIES = Object.freeze(XP_RULES.map((rule) => rule.activity));
 const TIERS = Object.freeze([
   { slug: 'novice', name: 'Novice', min: 1, max: 4, prestige: 0 },
   { slug: 'apprentice', name: 'Apprentice', min: 5, max: 9, prestige: 1 },
@@ -135,6 +148,8 @@ module.exports = {
   LEVEL_STEP,
   MAX_LEVEL,
   XP_ACTIVITIES,
+  XP_AMOUNTS,
+  XP_RULES,
   levelFromXp,
   normalizePublicSlug,
   normalizeUsername,
@@ -142,6 +157,7 @@ module.exports = {
   publicSlugFor,
   rangeSince,
   serializeProgress,
+  TIERS,
   tierForLevel,
   uniquePublicSlug
 };
