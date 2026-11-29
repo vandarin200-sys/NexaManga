@@ -7,7 +7,7 @@ const MAX_LEVEL = 100;
 const XP_RULES = Object.freeze([
   { activity: 'welcome', amount: 50, label: 'Bergabung', description: 'Bonus sekali saat akun pertama kali terdaftar.', cadence: 'Sekali per akun' },
   { activity: 'daily_login', amount: 10, label: 'Check-in harian', description: 'Kunjungan pertama ke akun pada hari kalender UTC.', cadence: 'Sekali per hari' },
-  { activity: 'manga_view', amount: 2, label: 'Baca manga', description: 'Membuka halaman detail manga atau chapter.', cadence: 'Sekali per manga per hari' },
+  { activity: 'manga_view', amount: 2, label: 'Baca manga', description: 'Membuka detail manga atau chapter yang sah.', cadence: 'Sekali per manga/chapter per hari' },
   { activity: 'chapter_opened', amount: 2, label: 'Buka chapter', description: 'Membuka chapter yang sah di reader.', cadence: 'Sekali per chapter' },
   { activity: 'reaction', amount: 1, label: 'Reaksi', description: 'Memberi reaksi pada manga atau chapter.', cadence: 'Sekali per target' },
   { activity: 'comment_approved', amount: 40, label: 'Komentar disetujui', description: 'Komentar yang lolos moderasi admin.', cadence: 'Sekali per komentar' },

@@ -3580,6 +3580,13 @@ border-radius:0; min-height:0; -webkit-tap-highlight-color:transparent; }
     .yz-detail-poster img { object-fit:cover; }
     .yz-detail-poster[data-orientation="landscape"] img { object-fit:contain; }
     .yz-bottom-nav { border-radius:22px; background-color:rgba(9,9,11,.88); box-shadow:0 14px 42px rgba(0,0,0,.5); transition:border-radius .24s ease, background-color .24s ease, transform .24s ease; }
+    @media (max-width:767px) {
+      .yz-bottom-nav { max-width:440px; border-radius:18px; padding:3px 6px !important; }
+      .yz-bottom-nav > a, .yz-bottom-nav > button { max-width:68px; min-height:44px; padding:2px 3px !important; border-radius:10px; }
+      .yz-bottom-nav .yz-nav-icon { width:24px; height:24px; }
+      .yz-bottom-nav .yz-nav-icon svg { width:16px; height:16px; }
+      .yz-bottom-nav .yz-nav-label { max-height:12px; font-size:9px; line-height:1; margin-top:1px !important; }
+    }
     .yz-bottom-nav .yz-nav-icon { transition:transform .22s cubic-bezier(.16,1,.3,1); }
     .yz-bottom-nav .group:hover .yz-nav-icon { transform:translateY(-2px); }
     .yz-bottom-nav .yz-nav-label { max-height:14px; opacity:1; transition:max-height .18s ease, opacity .18s ease, margin-top .18s ease; }
@@ -4723,7 +4730,7 @@ function yzBtnClass(primary) {
       var FALLBACK_XP_RULES = [
         { activity: 'welcome', amount: 50, label: 'Bergabung', description: 'Bonus sekali saat akun pertama kali terdaftar.', cadence: 'Sekali per akun' },
         { activity: 'daily_login', amount: 10, label: 'Check-in harian', description: 'Kunjungan pertama ke akun pada hari kalender UTC.', cadence: 'Sekali per hari' },
-        { activity: 'manga_view', amount: 2, label: 'Baca manga', description: 'Membuka halaman detail manga atau chapter.', cadence: 'Sekali per manga per hari' },
+        { activity: 'manga_view', amount: 2, label: 'Baca manga', description: 'Membuka detail manga atau chapter yang sah.', cadence: 'Sekali per manga/chapter per hari' },
         { activity: 'chapter_opened', amount: 2, label: 'Buka chapter', description: 'Membuka chapter yang sah di reader.', cadence: 'Sekali per chapter' },
         { activity: 'reaction', amount: 1, label: 'Reaksi', description: 'Memberi reaksi pada manga atau chapter.', cadence: 'Sekali per target' },
         { activity: 'comment_approved', amount: 40, label: 'Komentar disetujui', description: 'Komentar yang lolos moderasi admin.', cadence: 'Sekali per komentar' },
@@ -4794,6 +4801,7 @@ function yzSettingRead(key, fallback) {
         leaderboardData: null,
         leaderboardLoading: false,
         leaderboardError: null,
+        leaderboardHelpOpen: false,
         publicProfile: null,
         publicProfileSlug: '',
         publicProfileLoading: false,
@@ -6185,7 +6193,7 @@ function trackPageview() {
     function currentXpRules() {
       return state.xpRules && Array.isArray(state.xpRules.rules) ? state.xpRules.rules : FALLBACK_XP_RULES;
     }
-    function renderXpGuide(compact) {
+    function renderXpGuide(compact, bare) {
       var rules = currentXpRules();
       var levelStep = state.xpRules && state.xpRules.levelStep ? state.xpRules.levelStep : 220;
       var items = rules.map(function (rule) {
@@ -6195,7 +6203,22 @@ function trackPageview() {
           '<span class="shrink-0 text-[9px] uppercase tracking-wider text-zinc-600">' + escapeHtml(rule.cadence || '') + '</span>' +
         '</li>';
       }).join('');
-      return '<section class="' + yzCardClass() + '"><div class="flex items-center justify-between gap-3"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Progress system</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Cara Mendapat XP</h2></div><span class="font-mono text-[10px] text-zinc-500">' + levelStep + ' XP / level</span></div><ul class="mt-3 space-y-2">' + items + '</ul><p class="mt-3 text-[10px] leading-5 text-zinc-500">Total XP lama tetap dihitung. Penghargaan hanya dicatat sekali oleh server untuk setiap aktivitas yang memenuhi syarat.</p></section>';
+      var header = bare ? '' : '<div class="flex items-center justify-between gap-3"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Progress system</span><h2 class="mt-0.5 text-sm font-extrabold text-white">Cara Mendapat XP</h2></div><span class="font-mono text-[10px] text-zinc-500">' + levelStep + ' XP / level</span></div>';
+      return '<section class="' + yzCardClass() + '">' + header + '<ul class="mt-3 space-y-2">' + items + '</ul><p class="mt-3 text-[10px] leading-5 text-zinc-500">Total XP lama tetap dihitung. Penghargaan hanya dicatat sekali oleh server untuk setiap aktivitas yang memenuhi syarat.</p></section>';
+    }
+    function setLeaderboardHelp(open) {
+      state.leaderboardHelpOpen = !!open;
+      render();
+      var focusTarget = document.querySelector(state.leaderboardHelpOpen ? '[data-xp-help-close]' : '[data-action="leaderboard-help"]');
+      if (focusTarget) focusTarget.focus();
+    }
+    function renderXpHelpModal() {
+      return '<div class="kv-modal" data-xp-help-backdrop="1">' +
+        '<div class="kv-modal-box" role="dialog" aria-modal="true" aria-labelledby="xp-help-title" tabindex="-1" style="max-width:560px;max-height:min(86dvh,720px);overflow:auto">' +
+          '<div class="mb-3 flex items-start justify-between gap-3 border-b border-white/10 pb-3"><div><span class="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--yz-accent)]">Leaderboard</span><h2 id="xp-help-title" class="mt-0.5 text-sm font-extrabold text-white">Cara Mendapat XP</h2></div><button type="button" data-xp-help-close data-action="leaderboard-help-close" aria-label="Tutup panduan XP" class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-sm text-zinc-400 hover:text-white transition-colors cursor-pointer">&times;</button></div>' +
+          renderXpGuide(false, true) +
+        '</div>' +
+      '</div>';
     }
     function loadXpRules() {
       if (!CONFIG.API_BASE_URL || state.xpRulesLoaded || state.xpRulesLoading) return Promise.resolve(null);
@@ -7225,10 +7248,14 @@ function renderCommentSection(manga, chapterId) {
       if (!state.viewedChapters[chapter.id]) {
         state.viewedChapters[chapter.id] = true;
         if (CONFIG.API_BASE_URL) {
-          apiPublicWrite('/api/manga/view', { id: manga.id }).then(function (res) {
+          apiPublicWrite('/api/manga/view', { id: manga.id, chapterId: chapter.id }).then(function (res) {
             var viewedManga = state.data.manga.filter(function (m) { return m.id === manga.id; })[0];
             if (viewedManga && typeof res.views === 'number') viewedManga.views = res.views;
             render();
+            if (res && res.awarded) {
+              state.userProgressLoaded = false;
+              if (state.route === 'account') loadUserProgress(true);
+            }
           }).catch(function () {});
           apiPublicWrite('/api/chapter/open', { chapterId: chapter.id, mangaId: manga.id }).then(function (res) {
             if (!res || !res.awarded) return;
@@ -10874,7 +10901,7 @@ function renderAdmin() {
       return '<main class="lb-root relative min-h-screen pb-24 sm:pb-16 overflow-x-clip" data-lb-tab="' + tab + '">' +
         '<div class="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden"><div class="lb-podium-glow absolute left-1/2 -top-44 -translate-x-1/2 w-[780px] h-[360px] rounded-full blur-[120px]"></div><div class="absolute left-1/2 -top-24 -translate-x-1/2 w-[420px] h-[220px] rounded-full lb-ambient blur-[90px]"></div></div>' +
         '<div class="relative max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-20 sm:pt-24">' +
-        '<header class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7 sm:mb-9"><div class="space-y-2"><div class="lb-surface-2 lb-accent inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold">' + lbIcon('crown', 'w-3.5 h-3.5') + '<span>Hall of Fame</span></div><h1 class="lb-ink text-2xl sm:text-4xl font-extrabold tracking-tight">' + escapeHtml(siteLabel()) + ' Rankings</h1><p class="lb-muted text-xs sm:text-sm max-w-lg leading-relaxed">Pembaca rajin menanjak lewat streak baca dan kontribusi komunitas, serta komik paling banyak dibaca pada periode ini.</p></div>' +
+        '<header class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-7 sm:mb-9"><div class="space-y-2"><div class="lb-surface-2 lb-accent inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold">' + lbIcon('crown', 'w-3.5 h-3.5') + '<span>Hall of Fame</span></div><h1 class="lb-ink text-2xl sm:text-4xl font-extrabold tracking-tight">' + escapeHtml(siteLabel()) + ' Rankings</h1><p class="lb-muted text-xs sm:text-sm max-w-lg leading-relaxed">Lihat pembaca dan komik paling aktif pada periode pilihan.</p><button type="button" data-action="leaderboard-help" aria-label="Lihat cara mendapat XP" title="Cara mendapat XP" class="lb-surface lb-accent inline-flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold transition-colors cursor-pointer">?</button></div>' +
         '<div class="flex flex-col sm:flex-row sm:items-center gap-2.5"><div class="lb-surface inline-flex items-center p-1 rounded-2xl border">' +
         '<button type="button" data-action="leaderboard-tab" data-tab="users" class="lb-tab flex items-center justify-center gap-1.5 flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer touch-manipulation ' + (tab === 'users' ? 'lb-tab-active' : '') + '">' + lbIcon('users', 'h-4 w-4') + '<span>Top Reader</span></button>' +
         '<button type="button" data-action="leaderboard-tab" data-tab="comics" class="lb-tab flex items-center justify-center gap-1.5 flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer touch-manipulation ' + (tab === 'comics' ? 'lb-tab-active' : '') + '">' + lbIcon('gem', 'h-4 w-4') + '<span>Top Komik</span></button></div>' +
@@ -10882,7 +10909,6 @@ function renderAdmin() {
           return '<button type="button" data-action="leaderboard-range" data-range="' + r.id + '" class="lb-range flex-1 sm:flex-none px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer touch-manipulation border ' + (range === r.id ? 'lb-range-active' : 'border-transparent') + '">' + r.label + '</button>';
         }).join('') + '</div></div></header>' +
         (me && tab === 'users' ? lbStandingCard(me) : '') + content +
-        (tab === 'users' ? '<div class="mt-6">' + renderXpGuide(true) + '</div>' : '') +
         '</div></main>';
     }
                     function renderInfo() {
@@ -10991,6 +11017,7 @@ function renderAdmin() {
           document.body.classList.toggle('kv-public-route', state.route !== 'reader' && state.route !== 'admin');
           applyTheme(false);
         }
+        if (!(state.route === 'info' && state.params && state.params.page === 'leaderboard') && state.leaderboardHelpOpen) state.leaderboardHelpOpen = false;
         if (!state.xpRulesLoaded && !state.xpRulesLoading) loadXpRules();
         if (state.user && state.adminToken) maybeDailyCheckIn();
         if (state.route === 'info' && state.params && state.params.page === 'leaderboard' && !state.leaderboardData && !state.leaderboardLoading) loadLeaderboard();
@@ -11032,6 +11059,7 @@ function renderAdmin() {
         }
         if (state.route === 'admin' && state.pendingDelete) bodyHtml += renderConfirmModal();
         if (state.route === 'reader' && state.reportOpen) bodyHtml += renderReportModal();
+        if (state.route === 'info' && state.params && state.params.page === 'leaderboard' && state.leaderboardHelpOpen) bodyHtml += renderXpHelpModal();
         var runtimeNotice = state.sessionNotice || state.catalogNotice;
         var renderScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
         var contentPad = state.yzSidebarExpanded ? 'md:pl-[220px]' : 'md:pl-[60px]';
@@ -12353,6 +12381,7 @@ function setBannerDotsActive(index) {
         render();
         return;
       }
+      if (e.target && e.target.getAttribute && e.target.getAttribute('data-xp-help-backdrop') === '1') { setLeaderboardHelp(false); return; }
       var el = e.target.closest('[data-action]');
       if (!el) { if (closeMore) render(); return; }
       var act = el.getAttribute('data-action');
@@ -12380,6 +12409,8 @@ function setBannerDotsActive(index) {
         loadLeaderboard();
         return;
       }
+      if (act === 'leaderboard-help') { setLeaderboardHelp(true); return; }
+      if (act === 'leaderboard-help-close') { setLeaderboardHelp(false); return; }
         if (act === 'hero-prev') { markHeroInteraction(); var heroStep = heroAdvance(state.activeIndex, 'prev', state.heroCount, 1); setHeroSlide(heroStep.index, heroStep.direction); return; }
       if (act === 'hero-next') { markHeroInteraction(); heroStep = heroAdvance(state.activeIndex, 'next', state.heroCount, 1); setHeroSlide(heroStep.index, heroStep.direction); return; }
       if (act === 'hero-dot' || act === 'hero-thumb') { markHeroInteraction(); setHeroSlide(Number(el.getAttribute('data-index')) || 0); return; }
@@ -12886,6 +12917,7 @@ else if (act === 'admin-tab') { state.adminTab = el.getAttribute('data-tab'); st
         var brandPanel = document.getElementById('kv-brand-mode-panel');
         if (brandPanel && !brandPanel.hidden) { setBrandModePanel(false); return; }
         if (state.reportOpen && !state.reportSending) { state.reportOpen = false; render(); return; }
+        if (state.leaderboardHelpOpen) { setLeaderboardHelp(false); return; }
         if (state.mdLangMenuOpen) { setMdLangMenu(false); var mdLangBtnEsc = document.getElementById('kv-md-lang-btn'); if (mdLangBtnEsc) mdLangBtnEsc.focus(); return; }
         var trafficTip = document.getElementById('kv-traffic-tooltip');
         if (trafficTip && !trafficTip.hidden) { hideTrafficTooltip(); return; }

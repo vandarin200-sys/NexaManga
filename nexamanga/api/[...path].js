@@ -1131,17 +1131,33 @@ async function handler(req, res) {
       const body = await readBody(req);
       const id = typeof body.id === 'string' ? body.id : (typeof body.slug === 'string' ? body.slug : '');
       if (!id) throw new HttpError(400, 'ID atau slug manga tidak valid.');
+      const chapterId = typeof body.chapterId === 'string' ? body.chapterId.trim().slice(0, 100) : '';
       const claims = sessionClaims(req);
       const view = await recordMangaView(id, requestViewerKey(req, claims));
-      if (view.reason === 'duplicate') {
+      if (view.reason === 'duplicate' && !chapterId) {
         return sendJson(res, 200, { ok: true, views: view.views, duplicate: true });
       }
-      let updated;
-      await updateCatalog((catalog) => { updated = incrementMangaViews(catalog, view.mangaId || id); });
+      let updated = null;
       if (view.recorded) {
-        await awardProgress(claims, 'manga_view', `${updated.id}:${new Date().toISOString().slice(0, 10)}`, XP_AMOUNTS.manga_view);
+        await updateCatalog((catalog) => { updated = incrementMangaViews(catalog, view.mangaId || id); });
       }
-      return sendJson(res, 200, { ok: true, views: updated.views, tracked: view.recorded });
+      let viewProgress = null;
+      if (chapterId) {
+        const catalog = await readCatalog();
+        const chapter = (catalog.chapters || []).find((item) => item.id === chapterId && item.mangaId === view.mangaId);
+        if (!chapter) throw new HttpError(404, 'Chapter tidak ditemukan.');
+        viewProgress = await awardProgress(claims, 'manga_view', `${view.mangaId}:${chapterId}:${new Date().toISOString().slice(0, 10)}`, XP_AMOUNTS.manga_view);
+      } else if (view.recorded) {
+        viewProgress = await awardProgress(claims, 'manga_view', `${view.mangaId || updated.id}:${new Date().toISOString().slice(0, 10)}`, XP_AMOUNTS.manga_view);
+      }
+      return sendJson(res, 200, {
+        ok: true,
+        views: view.recorded && updated ? updated.views : view.views,
+        duplicate: view.reason === 'duplicate',
+        tracked: view.recorded,
+        awarded: !!viewProgress,
+        progress: viewProgress
+      });
     }
 
     if (route === 'mangadex/manga' && req.method === 'GET') {
